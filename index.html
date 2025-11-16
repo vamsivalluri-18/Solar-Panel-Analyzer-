@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Panel Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>☀️ Solar Panel Health Analyzer</h1>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Upload Panel Image</h2>
+            <p>Upload a photo of a solar panel for a prototype analysis.</p>
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" accept="image/*" required>
+                <button type="submit">Analyze Image</button>
+            </form>
+        </div>
+
+        {% if analysis %}
+            <div class="card results-card">
+                <h2>Analysis Results</h2>
+                
+                {% if analysis.error %}
+                    <p class="error">Error: {{ analysis.error }}</p>
+                {% else %}
+                    <div class="results-grid">
+                        <div class="results-image">
+                            <h3>Your Image</h3>
+                            <img src="{{ url_for('uploaded_file', filename=filename) }}" alt="Uploaded Solar Panel">
+                        </div>
+                        <div class="results-data">
+                            <h3>Report</h3>
+                            <div class="meter">
+                                <div class="meter-label">
+                                    <span>Est. Efficiency:</span>
+                                    <strong>{{ analysis.estimated_efficiency }}%</strong>
+                                
+
+                                <div class="meter-bar-container">
+                                    <div class="meter-bar" style="width: {{ analysis.estimated_efficiency }}%;"></div>
+                                </div>
+                            </div>
+                            <ul>
+                                <li><strong>Estimated Dirt/Dust Coverage:</strong> {{ analysis.dirt_percentage }}%</li>
+                                <li><strong>Potential Crack Score:</strong> {{ analysis.crack_score }} (Density points)</li>
+                            </ul>
+                            <p class="warning"><strong>Disclaimer:</strong> This is a simulation. The values are estimates based on simple image processing, not a real-world energy model.</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>
